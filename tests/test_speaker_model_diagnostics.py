@@ -26,10 +26,9 @@ class SpeakerModelDiagnosticsTest(unittest.TestCase):
             def __exit__(self, *_args):
                 return False
 
-        with tempfile.TemporaryDirectory() as tmp, \\
-             patch.object(MODULE, "MIN_SIZE", 1), \\
-             patch.object(MODULE, "MAX_SIZE", 1024), \\
-             patch.object(MODULE, "urlopen", return_value=Response()):
+        with tempfile.TemporaryDirectory() as tmp, patch.multiple(
+            MODULE, MIN_SIZE=1, MAX_SIZE=1024, urlopen=lambda *_a, **_k: Response()
+        ):
             with self.assertRaises(ValueError) as raised:
                 MODULE.prepare(Path(tmp))
             message = str(raised.exception)
