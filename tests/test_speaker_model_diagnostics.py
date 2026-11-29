@@ -18,16 +18,17 @@ class SpeakerModelDiagnosticsTest(unittest.TestCase):
         payload = b"not-the-pinned-speaker-model"
         actual = hashlib.sha256(payload).hexdigest()
 
-        class Response:
+        import io
+        class Response(io.BytesIO):
             url = "https://models.example.invalid/speaker.onnx"
             def __enter__(self):
-                import io
-                return io.BytesIO(payload)
+                return self
             def __exit__(self, *_args):
+                self.close()
                 return False
 
         with tempfile.TemporaryDirectory() as tmp, patch.multiple(
-            MODULE, MIN_SIZE=1, MAX_SIZE=1024, urlopen=lambda *_a, **_k: Response()
+            MODULE, MIN_SIZE=1, MAX_SIZE=1024, urlopen=lambda *_a, **_k: Response(payload)
         ):
             with self.assertRaises(ValueError) as raised:
                 MODULE.prepare(Path(tmp))
