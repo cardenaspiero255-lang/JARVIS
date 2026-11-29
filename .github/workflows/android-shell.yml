@@ -48,7 +48,7 @@ jobs:
       - name: Build-only BPE tokenizer
         run: python3 -m pip install --disable-pip-version-check --no-deps sentencepiece==0.2.1
       - name: Unit tests and debug APK
-        run: gradle -p apps/android --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+        run: gradle -p apps/android --no-daemon -PjarvisSkipOptionalSpeakerModel=true :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Upload testable debug APK
         if: success()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

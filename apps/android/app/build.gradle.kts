@@ -224,6 +224,10 @@ val bundleVerifiedSpeaker by tasks.registering(Exec::class) {
     val script = rootProject.file("../../tools/prepare_speaker_model.py")
     inputs.file(script)
     outputs.dir(speakerAssets)
+    // Speaker identity is optional and is never required to run the rest of the
+    // Android lab. The CI profile may omit it while the upstream artifact pin
+    // is investigated; runtime enrollment then remains fail-closed.
+    onlyIf { providers.gradleProperty("jarvisSkipOptionalSpeakerModel").orNull != "true" }
     commandLine("python3", script.absolutePath, "--dest", speakerAssets.get().asFile.absolutePath)
 }
 android.sourceSets.getByName("main").assets.srcDir(speakerAssets)

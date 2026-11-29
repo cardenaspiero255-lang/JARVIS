@@ -1,4 +1,4 @@
-name: Android 14 instrumentation
+name: JARVIS Virtual Device Lab
 on:
   pull_request:
     paths:
@@ -20,7 +20,14 @@ concurrency:
 
 jobs:
   android14:
+    name: android-${{ matrix.api-level }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35, 36]
     runs-on: ubuntu-22.04
+    env:
+      ANDROID_API_LEVEL: ${{ matrix.api-level }}
     timeout-minutes: 45
     steps:
       - name: Checkout without retained credentials
@@ -49,24 +56,25 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build-only BPE tokenizer
         run: python3 -m pip install --disable-pip-version-check --no-deps sentencepiece==0.2.1
-      - name: Android 14 emulator tests
+      - name: Android API ${{ matrix.api-level }} emulator tests
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           cores: 2
           ram-size: 2048M
           working-directory: apps/android
           script: bash run_android14_diagnostics.sh
-      - name: Upload instrumented test and JNI crash evidence
+      - name: Upload API ${{ matrix.api-level }} test and JNI crash evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jarvis-android14-native-diagnostics
+          name: jarvis-android${{ matrix.api-level }}-native-diagnostics
           path: |
-            apps/android/app/build/diagnostics/android14/
+            apps/android/app/build/diagnostics/android*/
             apps/android/app/build/outputs/androidTest-results/
             apps/android/app/build/reports/androidTests/
+            apps/android/app/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 7
