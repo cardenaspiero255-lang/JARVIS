@@ -28,7 +28,6 @@ fi
 echo "=== Instrumented test exit: $result ==="
 find app/build/outputs/androidTest-results app/build/test-results -type f -name '*.xml' -print -exec grep -n -A 35 -B 2 '<failure\|<error' {} \; 2>/dev/null || true
 adb logcat -d -b crash -v threadtime > "$out/crash-logcat.txt" 2>&1 || true
-adb logcat -d -b crash -v threadtime > "$out/crash-logcat.txt" 2>&1 || true
 grep -nE -A 12 -B 9 "FATAL EXCEPTION|Fatal signal|SIGSEGV|tombstone|Abort message|AndroidRuntime" "$out/crash-logcat.txt" | tail -n 160 || true
 echo "Diagnostic logs: $out"
 exit "$result"
