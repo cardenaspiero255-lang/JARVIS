@@ -44,8 +44,14 @@ def prepare(root: Path):
                         raise ValueError("Oversized speaker model")
                     digest.update(chunk)
                     output.write(chunk)
-        if size < MIN_SIZE or digest.hexdigest() != MODEL_SHA256:
-            raise ValueError("Official speaker embedding model SHA-256 mismatch")
+        actual_digest = digest.hexdigest()
+        if size < MIN_SIZE:
+            raise ValueError(f"Speaker model too small: bytes={size} minimum={MIN_SIZE}")
+        if actual_digest != MODEL_SHA256:
+            raise ValueError(
+                "Official speaker embedding model SHA-256 mismatch: "
+                f"expected={MODEL_SHA256} actual={actual_digest} bytes={size}"
+            )
         os.replace(path, target)
     finally:
         if os.path.exists(path):
