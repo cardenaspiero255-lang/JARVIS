@@ -13,10 +13,10 @@ test -s "app/build/generated/ggufE2eAssets/e2e-smollm.gguf"
 # A previous --offline here failed BEFORE running any instrumentation because
 # com.android.tools.utp:android-test-plugin-host-additional-test-output
 # was not cached. Host network is not an app/mobile network.
-gradle --no-daemon -PggufE2e=true :app:assembleDebug :app:assembleDebugAndroidTest
+gradle --no-daemon -PjarvisSkipOptionalSpeakerModel=true -PggufE2e=true :app:assembleDebug :app:assembleDebugAndroidTest
 adb shell svc wifi disable
 adb shell svc data disable
-gradle --no-daemon -PggufE2e=true :app:connectedDebugAndroidTest
+gradle --no-daemon -PjarvisSkipOptionalSpeakerModel=true -PggufE2e=true :app:connectedDebugAndroidTest
 python3 - <<'PY'
 from pathlib import Path
 import xml.etree.ElementTree as ET
